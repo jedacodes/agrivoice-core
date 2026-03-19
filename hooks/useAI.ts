@@ -10,6 +10,7 @@ export interface AIAnalysis {
   treatment: string;
   severity: string;
   confidence: string;
+  topMatches?: { disease: string; crop: string; confidence: string }[];
 }
 
 export function useAI() {

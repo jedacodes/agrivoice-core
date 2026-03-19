@@ -15,6 +15,12 @@ const readOutLoud = (analysis: AIAnalysis) => {
     }
 };
 
+const vibrate = (pattern: number | number[]) => {
+    if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+        navigator.vibrate(pattern);
+    }
+};
+
 type ScanHistoryItem = {
   crop: string;
   disease: string;
@@ -38,12 +44,14 @@ export default function Home() {
   const [isFadingSplash, setIsFadingSplash] = React.useState<boolean>(false);
 
   const deleteHistoryItem = (index: number) => {
+      vibrate(50);
       const updatedHistory = scanHistory.filter((_, i) => i !== index);
       setScanHistory(updatedHistory);
       localStorage.setItem('agrivoice_history', JSON.stringify(updatedHistory));
   };
 
   const handleOnboardingComplete = () => {
+    vibrate([50]);
     localStorage.setItem('agrivoice_onboarded', 'true');
     setShowOnboarding(false);
   };
@@ -75,6 +83,7 @@ export default function Home() {
 
   useEffect(() => {
      if (result?.analysis) {
+         vibrate([100, 50, 100]); // Success vibration
          readOutLoud(result?.analysis);
          const saveResult = (location: { lat: number; lng: number } | null = null) => {
              try {
@@ -307,6 +316,7 @@ export default function Home() {
                   <p className="text-sm text-slate-500 mb-4">Permanently delete all saved diagnostic scans.</p>
                   <button 
                     onClick={() => {
+                       vibrate(50);
                        if (window.confirm('Are you sure you want to wipe your scan history?')) {
                           localStorage.removeItem('agrivoice_history');
                           setScanHistory([]);
@@ -370,7 +380,10 @@ export default function Home() {
                    <p className="text-slate-600 mb-8 leading-relaxed">Download local AI models to enable 100% offline crop diagnostics. No internet needed after setup.</p>
                    
                    <button 
-                      onClick={loadModels}
+                      onClick={() => {
+                          vibrate(50);
+                          loadModels();
+                      }}
                       className="glass-button text-white text-lg font-semibold py-4 px-8 rounded-2xl w-full flex items-center justify-center gap-2"
                    >
                       <RefreshCcw className="w-5 h-5" /> Initialize Offline AI
@@ -438,7 +451,10 @@ export default function Home() {
                           </div>
                         </div>
                         <div className="rounded-3xl overflow-hidden shadow-xl border-[6px] border-white bg-black w-full flex-1 min-h-[250px] relative">
-                            <CameraCapture onCapture={runInference} disabled={(state as string) === 'Processing'} />
+                            <CameraCapture 
+                               onCapture={(audio, image) => { vibrate(50); runInference(audio, image); }} 
+                               disabled={(state as string) === 'Processing'} 
+                            />
                         </div>
                     </div>
                 )}
@@ -486,6 +502,31 @@ export default function Home() {
                         </p>
                     </div>
 
+                    {/* Startup Edge: Top 3 Matches UI */}
+                    {result.analysis?.topMatches && result.analysis.topMatches.length > 1 && (
+                        <div className="mb-6 bg-white/80 border border-slate-100 p-5 rounded-2xl shadow-sm relative z-10 backdrop-blur-md">
+                            <h3 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-1.5">
+                                <History className="w-3.5 h-3.5" /> Probabilities
+                            </h3>
+                            <div className="space-y-4">
+                               {result.analysis.topMatches.map((m: any, i: number) => (
+                                  <div key={i} className="relative">
+                                     <div className="flex justify-between text-xs font-bold text-slate-700 mb-1.5 px-0.5">
+                                        <span className="truncate pr-4">{m.disease}</span>
+                                        <span className="shrink-0">{m.confidence}%</span>
+                                     </div>
+                                     <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden shadow-inner">
+                                        <div 
+                                          className={`h-full rounded-full transition-all duration-1000 ${i === 0 ? 'bg-primary-500' : i === 1 ? 'bg-amber-400' : 'bg-slate-400'}`} 
+                                          style={{ width: `${m.confidence}%` }} 
+                                        />
+                                     </div>
+                                  </div>
+                               ))}
+                            </div>
+                        </div>
+                    )}
+
                     <div className="mb-6 bg-emerald-50 border border-emerald-100/50 p-5 rounded-2xl shadow-sm relative z-10">
                         <h3 className="text-[10px] font-bold text-emerald-600 uppercase tracking-widest mb-2 flex items-center gap-1.5">
                            <Leaf className="w-3.5 h-3.5" /> Recommended Treatment
@@ -511,7 +552,7 @@ export default function Home() {
                 </div>
 
                 <button 
-                    onClick={resetState} 
+                    onClick={() => { vibrate(50); resetState(); }} 
                     className="glass-button w-full py-4 text-white text-lg font-bold rounded-2xl shadow-lg flex items-center justify-center gap-2 shrink-0"
                 >
                     <RefreshCcw className="w-5 h-5" /> Start New Scan

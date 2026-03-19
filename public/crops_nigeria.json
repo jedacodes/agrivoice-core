@@ -4,6 +4,7 @@
       "name": "Cassava Mosaic Disease (CMD)",
       "crop": "Cassava",
       "symptoms": ["yellow-green mosaic patterns", "distorted leaves", "stunted growth"],
+      "vision_keywords": ["yellow", "green", "mosaic", "distorted", "stunted", "pale", "patch", "spot"],
       "treatment": "Use resistant varieties (e.g., TME 419). Control whitefly vectors. Uproot and burn infected plants.",
       "region": "South West, South East, Middle Belt, Nigeria",
       "severity": "High"
@@ -12,6 +13,7 @@
       "name": "Maize Downy Mildew",
       "crop": "Maize",
       "symptoms": ["white downy growth on leaves", "chlorosis", "stunted plants", "abnormal tassels"],
+      "vision_keywords": ["white", "downy", "chlorosis", "stunted", "abnormal", "growth", "fluff", "mold", "moldy"],
       "treatment": "Plant early. Use resistant varieties. Treat seeds with metalaxyl before planting.",
       "region": "Northern Nigeria, Middle Belt",
       "severity": "High"
@@ -20,6 +22,7 @@
       "name": "Cocoa Black Pod",
       "crop": "Cocoa",
       "symptoms": ["brown or black rotting pods", "white mycelial growth on pod surface"],
+      "vision_keywords": ["brown", "black", "rotting", "rot", "mycelial", "white", "decay", "spoil"],
       "treatment": "Frequent harvesting. Pruning to reduce humidity. Apply copper-based fungicides.",
       "region": "South West Nigeria, Cross River",
       "severity": "Critical"
@@ -28,6 +31,7 @@
       "name": "Tomato Blight (Early/Late)",
       "crop": "Tomato",
       "symptoms": ["dark lesions with yellow halos on leaves", "brown spots on rings on fruit", "rapid leaf drop"],
+      "vision_keywords": ["dark", "lesion", "yellow", "halo", "brown", "spot", "ring", "drop", "hole", "dead", "wither", "blight"],
       "treatment": "Ensure good spacing and aeration. Apply fungicides (Mancozeb). Avoid overhead watering.",
       "region": "Nationwide",
       "severity": "High"
@@ -36,6 +40,7 @@
       "name": "Rice Blast",
       "crop": "Rice",
       "symptoms": ["diamond-shaped white or gray lesions with dark borders on leaves"],
+      "vision_keywords": ["diamond", "white", "gray", "lesion", "dark", "border", "blast", "spot", "mark"],
       "treatment": "Use balanced nitrogen fertilizer. Plant resistant varieties (e.g., FARO lines). Apply tricyclazole fungicide.",
       "region": "Kebbi, Kano, Ebonyi",
       "severity": "High"
