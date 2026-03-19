@@ -1,0 +1,44 @@
+{
+  "diseases": [
+    {
+      "name": "Cassava Mosaic Disease (CMD)",
+      "crop": "Cassava",
+      "symptoms": ["yellow-green mosaic patterns", "distorted leaves", "stunted growth"],
+      "treatment": "Use resistant varieties (e.g., TME 419). Control whitefly vectors. Uproot and burn infected plants.",
+      "region": "South West, South East, Middle Belt, Nigeria",
+      "severity": "High"
+    },
+    {
+      "name": "Maize Downy Mildew",
+      "crop": "Maize",
+      "symptoms": ["white downy growth on leaves", "chlorosis", "stunted plants", "abnormal tassels"],
+      "treatment": "Plant early. Use resistant varieties. Treat seeds with metalaxyl before planting.",
+      "region": "Northern Nigeria, Middle Belt",
+      "severity": "High"
+    },
+    {
+      "name": "Cocoa Black Pod",
+      "crop": "Cocoa",
+      "symptoms": ["brown or black rotting pods", "white mycelial growth on pod surface"],
+      "treatment": "Frequent harvesting. Pruning to reduce humidity. Apply copper-based fungicides.",
+      "region": "South West Nigeria, Cross River",
+      "severity": "Critical"
+    },
+    {
+      "name": "Tomato Blight (Early/Late)",
+      "crop": "Tomato",
+      "symptoms": ["dark lesions with yellow halos on leaves", "brown spots on rings on fruit", "rapid leaf drop"],
+      "treatment": "Ensure good spacing and aeration. Apply fungicides (Mancozeb). Avoid overhead watering.",
+      "region": "Nationwide",
+      "severity": "High"
+    },
+    {
+      "name": "Rice Blast",
+      "crop": "Rice",
+      "symptoms": ["diamond-shaped white or gray lesions with dark borders on leaves"],
+      "treatment": "Use balanced nitrogen fertilizer. Plant resistant varieties (e.g., FARO lines). Apply tricyclazole fungicide.",
+      "region": "Kebbi, Kano, Ebonyi",
+      "severity": "High"
+    }
+  ]
+}
