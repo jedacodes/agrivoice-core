@@ -4,6 +4,7 @@
   "description": "Farmer's Local Expert for Crop Disease Diagnosis",
   "start_url": "/",
   "display": "standalone",
+  "orientation": "portrait-primary",
   "background_color": "#FFFFFF",
   "theme_color": "#000000",
   "icons": [

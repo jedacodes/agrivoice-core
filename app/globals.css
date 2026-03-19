@@ -58,8 +58,25 @@
   background-clip: text;
 }
 
+html, body {
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    position: fixed;
+}
+
 body {
     background-color: #f8fafc; /* light slate background for the body wrapper */
     color: #1e293b;
     margin: 0;
+    overscroll-behavior-y: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+
+/* Allow text selection in inputs */
+input, textarea {
+    -webkit-user-select: auto;
+    user-select: auto;
 }

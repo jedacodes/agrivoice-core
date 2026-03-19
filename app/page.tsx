@@ -5,7 +5,7 @@ import React, { useEffect } from 'react';
 import CameraCapture from '@/components/CameraCapture';
 import Onboarding from '@/components/Onboarding';
 import { useAI } from '@/hooks/useAI';
-import { Leaf, Camera, AudioLines, RefreshCcw, AlertTriangle, CheckCircle2, History, Settings, Info, BookOpen, MapPin } from 'lucide-react';
+import { Leaf, Camera, AudioLines, RefreshCcw, AlertTriangle, CheckCircle2, History, Settings, Info, BookOpen, MapPin, Trash2 } from 'lucide-react';
 
 const readOutLoud = (analysis: AIAnalysis) => {
     if ('speechSynthesis' in window) {
@@ -34,15 +34,31 @@ export default function Home() {
   const [farmName, setFarmName] = React.useState<string>('');
   const [exploreDb, setExploreDb] = React.useState<any>(null);
   const [searchQuery, setSearchQuery] = React.useState<string>('');
+  const [showSplash, setShowSplash] = React.useState<boolean>(true);
+  const [isFadingSplash, setIsFadingSplash] = React.useState<boolean>(false);
+
+  const deleteHistoryItem = (index: number) => {
+      const updatedHistory = scanHistory.filter((_, i) => i !== index);
+      setScanHistory(updatedHistory);
+      localStorage.setItem('agrivoice_history', JSON.stringify(updatedHistory));
+  };
 
   const handleOnboardingComplete = () => {
+    localStorage.setItem('agrivoice_onboarded', 'true');
     setShowOnboarding(false);
   };
 
   useEffect(() => {
+     const timer = setTimeout(() => {
+        setIsFadingSplash(true);
+        setTimeout(() => setShowSplash(false), 500);
+     }, 2000);
+
      setFarmerName(localStorage.getItem('agrivoice_farmer_name') || '');
      setFarmName(localStorage.getItem('agrivoice_farm_name') || '');
      fetch('/crops_nigeria.json').then(r => r.json()).then(db => setExploreDb(db)).catch(console.error);
+     
+     return () => clearTimeout(timer);
   }, []);
 
   useEffect(() => {
@@ -90,6 +106,29 @@ export default function Home() {
      }
   }, [result]);
 
+  if (showSplash) {
+    return (
+      <div className={`h-[100dvh] w-full flex flex-col items-center justify-center bg-primary-600 relative overflow-hidden transition-opacity duration-500 ease-in-out ${isFadingSplash ? 'opacity-0' : 'opacity-100'}`}>
+         {/* Background elements */}
+         <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
+            <div className="absolute -top-[20%] -left-[10%] w-[140%] h-[60%] bg-gradient-to-br from-primary-400/30 to-accent-500/20 rounded-[100%] blur-3xl opacity-50 animate-pulse" />
+            <div className="absolute -bottom-[20%] -right-[10%] w-[140%] h-[60%] bg-gradient-to-tl from-emerald-500/20 to-transparent rounded-[100%] blur-3xl opacity-50" />
+         </div>
+         
+         <div className="relative z-10 flex flex-col items-center animate-in fade-in zoom-in duration-1000">
+            <div className="bg-white p-5 rounded-[2.5rem] shadow-2xl shadow-black/20 mb-6 transform rotate-3 relative overflow-hidden">
+               <div className="absolute inset-0 bg-gradient-to-br from-white/40 to-transparent pointer-events-none" />
+               <Leaf className="w-16 h-16 text-primary-500" />
+            </div>
+            <h1 className="text-4xl font-black text-white tracking-tight mb-2 flex items-center gap-1">
+              AgriVoice<span className="w-2 h-2 rounded-full bg-accent-400 animate-pulse mt-3 ml-1" />
+            </h1>
+            <p className="text-primary-100 font-bold tracking-[0.2em] uppercase text-[10px] opacity-90">Farmer&apos;s Local Expert</p>
+         </div>
+      </div>
+    );
+  }
+
   if (showOnboarding) {
     return <Onboarding onComplete={handleOnboardingComplete} />;
   }
@@ -97,47 +136,60 @@ export default function Home() {
   const renderContent = () => {
     if (activeTab === 'History') {
        return (
-          <div className="flex-1 flex flex-col p-6 animate-in fade-in zoom-in duration-300">
-             <div className="flex items-center gap-3 mb-6">
-                <div className="bg-slate-100 p-2 text-slate-500 rounded-xl">
-                   <History className="w-6 h-6" />
-                </div>
-                <h2 className="text-2xl font-bold text-slate-800">Scan History</h2>
-             </div>
-             
-             {scanHistory.length === 0 ? (
-                <div className="flex-1 flex flex-col items-center justify-center text-center mt-12">
-                   <div className="w-20 h-20 bg-slate-100 rounded-2xl flex items-center justify-center mb-4">
-                      <History className="w-10 h-10 text-slate-300" />
-                   </div>
-                   <p className="text-slate-500">Your previous crop diagnoses will appear here. No scans yet.</p>
-                </div>
-             ) : (
-                <div className="space-y-4 pb-20">
-                   {scanHistory.map((item, i) => (
-                      <div key={i} className="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex flex-col gap-2 relative overflow-hidden">
-                         <div className="flex justify-between items-start mb-1">
-                            <div>
-                               <h3 className="font-bold text-slate-800 flex items-center gap-1.5">
-                                  <Leaf className="w-4 h-4 text-emerald-500" /> {item.crop || 'Unknown'}
-                               </h3>
-                               <p className="text-xs text-slate-400 mt-0.5 flex flex-wrap items-center gap-2">
-                                  <span>{new Date(item.date).toLocaleDateString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
-                                  {item.location && <span className="inline-flex items-center gap-0.5 text-primary-600 bg-primary-50 px-1.5 py-0.5 rounded"><MapPin className="w-3 h-3" /> {item.location.lat.toFixed(4)}, {item.location.lng.toFixed(4)}</span>}
-                               </p>
-                            </div>
-                            <span className="bg-emerald-50 text-emerald-700 text-[10px] font-bold px-2 py-1 rounded-full border border-emerald-100/50">
-                               {item.confidence}% Match
-                            </span>
-                         </div>
-                         <div className="bg-rose-50 border border-rose-100 rounded-xl p-3">
-                            <h4 className="text-[10px] font-bold text-rose-500 uppercase tracking-widest mb-1">Diagnosis</h4>
-                            <p className="text-sm font-bold text-rose-800">{item.disease}</p>
-                         </div>
-                      </div>
-                   ))}
-                </div>
-             )}
+          <div className="flex-1 flex flex-col h-full overflow-y-auto relative animate-in fade-in zoom-in duration-300">
+              <div className="sticky top-0 bg-slate-50/95 backdrop-blur-md z-20 px-6 pt-6 pb-4 w-full">
+                 <div className="flex items-center gap-3">
+                    <div className="bg-slate-200 p-2 text-slate-600 rounded-xl">
+                       <History className="w-6 h-6" />
+                    </div>
+                    <h2 className="text-2xl font-bold text-slate-800">Scan History</h2>
+                 </div>
+              </div>
+              
+              <div className="px-6 pb-24 flex-1 flex flex-col">
+                 {scanHistory.length === 0 ? (
+                    <div className="flex-1 flex flex-col items-center justify-center text-center mt-12 mb-auto">
+                       <div className="w-20 h-20 bg-slate-100 rounded-2xl flex items-center justify-center mb-4">
+                          <History className="w-10 h-10 text-slate-300" />
+                       </div>
+                       <p className="text-slate-500">Your previous crop diagnoses will appear here. No scans yet.</p>
+                    </div>
+                 ) : (
+                    <div className="space-y-4">
+                       {scanHistory.map((item, i) => (
+                          <div key={i} className="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex flex-col gap-2 relative overflow-hidden">
+                             <div className="flex justify-between items-start mb-1">
+                                <div>
+                                   <h3 className="font-bold text-slate-800 flex items-center gap-1.5">
+                                      <Leaf className="w-4 h-4 text-emerald-500" /> {item.crop || 'Unknown'}
+                                   </h3>
+                                   <p className="text-xs text-slate-400 mt-0.5 flex flex-wrap items-center gap-2">
+                                      <span>{new Date(item.date).toLocaleDateString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
+                                      {item.location && <span className="inline-flex items-center gap-0.5 text-primary-600 bg-primary-50 px-1.5 py-0.5 rounded"><MapPin className="w-3 h-3" /> {item.location.lat.toFixed(4)}, {item.location.lng.toFixed(4)}</span>}
+                                   </p>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                   <span className="bg-emerald-50 text-emerald-700 text-[10px] font-bold px-2 py-1 rounded-full border border-emerald-100/50">
+                                      {item.confidence}% Match
+                                   </span>
+                                   <button 
+                                     onClick={(e) => { e.stopPropagation(); deleteHistoryItem(i); }} 
+                                     className="text-slate-300 hover:text-rose-500 transition-colors p-1" 
+                                     title="Delete scan"
+                                   >
+                                      <Trash2 className="w-4 h-4" />
+                                   </button>
+                                </div>
+                             </div>
+                             <div className="bg-rose-50 border border-rose-100 rounded-xl p-3">
+                                <h4 className="text-[10px] font-bold text-rose-500 uppercase tracking-widest mb-1">Diagnosis</h4>
+                                <p className="text-sm font-bold text-rose-800">{item.disease}</p>
+                             </div>
+                          </div>
+                       ))}
+                    </div>
+                 )}
+              </div>
           </div>
        );
     }
@@ -149,65 +201,74 @@ export default function Home() {
        ) || [];
 
        return (
-          <div className="flex-1 flex flex-col p-6 animate-in fade-in duration-300 overflow-y-auto pb-24">
-             <div className="flex items-center gap-3 mb-6 sticky top-0 bg-slate-50 z-10 py-2">
-                <div className="bg-primary-100 p-2 text-primary-700 rounded-xl">
-                   <BookOpen className="w-6 h-6" />
-                </div>
-                <h2 className="text-2xl font-bold text-slate-800">Crop Library</h2>
-             </div>
-             <input 
-                 type="text" 
-                 placeholder="Search diseases or crops..." 
-                 value={searchQuery}
-                 onChange={(e) => setSearchQuery(e.target.value)}
-                 className="w-full px-4 py-3 rounded-xl border border-slate-200 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500 mb-6 bg-white shrink-0"
-             />
-             <div className="space-y-4">
-                {filteredDiseases.map((disease: any, idx: number) => (
-                   <div key={idx} className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex flex-col gap-3">
-                      <div className="flex justify-between items-start">
-                         <div>
-                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{disease.crop}</span>
-                            <h3 className="text-lg font-bold text-rose-700 leading-tight mt-0.5">{disease.name}</h3>
-                         </div>
-                         <span className="bg-rose-50 text-rose-700 text-[10px] font-bold px-2 py-1 rounded-full border border-rose-100">
-                            {disease.severity || 'Moderate'}
-                         </span>
-                      </div>
-                      <div className="space-y-2 mt-2">
-                         <div>
-                            <h4 className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">Symptoms</h4>
-                            <div className="flex flex-wrap gap-1.5">
-                               {disease.symptoms.map((sym: string, i: number) => (
-                                  <span key={i} className="bg-slate-100 text-slate-600 text-[11px] px-2 py-0.5 rounded-md font-medium">{sym}</span>
-                               ))}
-                            </div>
-                         </div>
-                         <div>
-                            <h4 className="text-[10px] font-bold text-emerald-600 uppercase tracking-widest mb-1 mt-3">Treatment</h4>
-                            <p className="text-sm font-medium text-emerald-900 leading-snug">{disease.treatment}</p>
-                         </div>
-                      </div>
-                   </div>
-                ))}
-                {filteredDiseases.length === 0 && (
-                   <div className="text-slate-500 text-center py-8 bg-white rounded-2xl border border-slate-100">
-                     <BookOpen className="w-8 h-8 mx-auto mb-3 text-slate-300" />
-                     <p>No matching diseases found.</p>
-                   </div>
-                )}
-             </div>
+          <div className="flex-1 flex flex-col h-full overflow-y-auto relative animate-in fade-in duration-300">
+              <div className="sticky top-0 bg-slate-50/95 backdrop-blur-md z-20 px-6 pt-6 pb-4 w-full">
+                 <div className="flex items-center gap-3 mb-4">
+                    <div className="bg-primary-100 p-2 text-primary-700 rounded-xl">
+                       <BookOpen className="w-6 h-6" />
+                    </div>
+                    <h2 className="text-2xl font-bold text-slate-800">Crop Library</h2>
+                 </div>
+                 <input 
+                     type="text" 
+                     placeholder="Search diseases or crops..." 
+                     value={searchQuery}
+                     onChange={(e) => setSearchQuery(e.target.value)}
+                     className="w-full px-4 py-3 rounded-xl border border-slate-200 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500 bg-white shrink-0"
+                 />
+              </div>
+              
+              <div className="px-6 pb-24 space-y-4 pt-2">
+                 {filteredDiseases.map((disease: any, idx: number) => (
+                    <div key={idx} className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex flex-col gap-3">
+                       <div className="flex justify-between items-start">
+                          <div>
+                             <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{disease.crop}</span>
+                             <h3 className="text-lg font-bold text-rose-700 leading-tight mt-0.5">{disease.name}</h3>
+                          </div>
+                          <span className="bg-rose-50 text-rose-700 text-[10px] font-bold px-2 py-1 rounded-full border border-rose-100">
+                             {disease.severity || 'Moderate'}
+                          </span>
+                       </div>
+                       <div className="space-y-2 mt-2">
+                          <div>
+                             <h4 className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">Symptoms</h4>
+                             <div className="flex flex-wrap gap-1.5">
+                                {disease.symptoms.map((sym: string, i: number) => (
+                                   <span key={i} className="bg-slate-100 text-slate-600 text-[11px] px-2 py-0.5 rounded-md font-medium">{sym}</span>
+                                ))}
+                             </div>
+                          </div>
+                          <div>
+                             <h4 className="text-[10px] font-bold text-emerald-600 uppercase tracking-widest mb-1 mt-3">Treatment</h4>
+                             <p className="text-sm font-medium text-emerald-900 leading-snug">{disease.treatment}</p>
+                          </div>
+                       </div>
+                    </div>
+                 ))}
+                 {filteredDiseases.length === 0 && (
+                    <div className="text-slate-500 text-center py-8 bg-white rounded-2xl border border-slate-100">
+                      <BookOpen className="w-8 h-8 mx-auto mb-3 text-slate-300" />
+                      <p>No matching diseases found.</p>
+                    </div>
+                 )}
+              </div>
           </div>
        );
     }
 
     if (activeTab === 'Settings') {
        return (
-          <div className="flex-1 flex flex-col p-6 animate-in fade-in zoom-in duration-300">
-             <h2 className="text-2xl font-bold text-slate-800 mb-6">Settings</h2>
-             
-             <div className="space-y-4 pb-24">
+          <div className="flex-1 flex flex-col h-full overflow-y-auto relative animate-in fade-in zoom-in duration-300">
+              <div className="sticky top-0 bg-slate-50/95 backdrop-blur-md z-20 px-6 pt-6 pb-4 w-full">
+                 <div className="flex items-center gap-3">
+                    <div className="bg-slate-200 p-2 text-slate-600 rounded-xl">
+                       <Settings className="w-6 h-6" />
+                    </div>
+                    <h2 className="text-2xl font-bold text-slate-800">Settings</h2>
+                 </div>
+              </div>
+              <div className="px-6 pb-24 space-y-4 pt-2">
                <div className="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
                   <h3 className="font-bold text-slate-800 mb-1">Farm Profile</h3>
                   <p className="text-sm text-slate-500 mb-4">Personalize your AgriVoice dashboard.</p>
@@ -242,6 +303,22 @@ export default function Home() {
                </div>
 
                <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+                  <h3 className="font-bold text-rose-600 mb-1">Clear History</h3>
+                  <p className="text-sm text-slate-500 mb-4">Permanently delete all saved diagnostic scans.</p>
+                  <button 
+                    onClick={() => {
+                       if (window.confirm('Are you sure you want to wipe your scan history?')) {
+                          localStorage.removeItem('agrivoice_history');
+                          setScanHistory([]);
+                       }
+                    }}
+                    className="w-full py-3 bg-rose-50 text-rose-700 font-semibold rounded-xl border border-rose-100 mb-4 transition-colors hover:bg-rose-100"
+                  >
+                    Delete Scan History
+                  </button>
+               </div>
+
+               <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
                   <h3 className="font-bold text-slate-800 mb-1">Local AI Models</h3>
                   <p className="text-sm text-slate-500 mb-4">Manage the downloaded voice and vision models on your device.</p>
                   <button 
@@ -266,13 +343,14 @@ export default function Home() {
                     Reset Onboarding
                   </button>
                </div>
-             </div>
+              </div>
           </div>
        );
     }
 
     return (
-      <div className="flex-1 overflow-y-auto px-4 py-6 relative z-10 flex flex-col items-center">
+      <div className="flex-1 h-full overflow-y-auto relative flex flex-col items-center z-10 w-full text-center">
+          <div className="px-4 py-8 w-full flex-1 flex flex-col relative z-20 items-center justify-center">
           {/* background gradient element */}
           <div className="absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-primary-100/40 to-transparent -z-10" />
           
@@ -349,7 +427,7 @@ export default function Home() {
                     </div>
                 ) : (
                     <div className="w-full flex-1 flex flex-col justify-end">
-                        <div className="flex items-center justify-center gap-4 mb-6 relative z-10">
+                        <div className="flex items-center justify-center gap-4 mb-4 relative z-10 shrink-0">
                           <div className="flex items-center gap-2 bg-white/80 px-4 py-2 rounded-full shadow-sm backdrop-blur-md border border-slate-200">
                             <div className="w-6 h-6 rounded-full bg-primary-100 text-primary-700 flex items-center justify-center font-bold text-xs">1</div>
                             <span className="text-xs font-semibold text-slate-700 uppercase tracking-wide">Point Camera</span>
@@ -359,7 +437,7 @@ export default function Home() {
                             <span className="text-xs font-semibold text-slate-700 uppercase tracking-wide">Tap to Talk</span>
                           </div>
                         </div>
-                        <div className="rounded-3xl overflow-hidden shadow-xl border-[6px] border-white bg-black">
+                        <div className="rounded-3xl overflow-hidden shadow-xl border-[6px] border-white bg-black w-full flex-1 min-h-[250px] relative">
                             <CameraCapture onCapture={runInference} disabled={(state as string) === 'Processing'} />
                         </div>
                     </div>
@@ -458,12 +536,13 @@ export default function Home() {
                  </div>
             </div>
           )}
+          </div>
       </div>
     );
   };
 
   return (
-    <div className="min-h-[100dvh] flex flex-col bg-slate-50 mx-auto max-w-md shadow-2xl relative overflow-hidden ring-1 ring-slate-200 animate-in fade-in duration-700">
+    <div className="h-[100dvh] w-full flex flex-col bg-slate-50 mx-auto max-w-md shadow-2xl relative overflow-hidden ring-1 ring-slate-200 animate-in fade-in duration-700">
       {/* Top App Bar */}
       <header className="bg-primary-600 text-white pt-6 pb-4 px-4 shadow-md z-20 flex items-center justify-between rounded-b-2xl">
          <div className="flex items-center gap-3 mt-2">
@@ -487,7 +566,7 @@ export default function Home() {
       </header>
 
       {/* Main Content Area */}
-      <main className="flex-1 overflow-y-auto flex flex-col">
+      <main className="flex-1 flex flex-col relative overflow-hidden bg-slate-50">
          {renderContent()}
       </main>
 
